@@ -8,6 +8,14 @@ test('loads sample deck and opens flashcards in two clicks',async({page})=>{
   await page.getByRole('button',{name:/Reveal/}).click();
   await expect(page.getByRole('button',{name:/Good|熟练/})).toBeVisible();
 });
+test('flashcards reverse direction shows Chinese first',async({page})=>{
+  await page.getByText(/Classroom sample/).first().click();
+  await page.getByLabel(/Direction/).selectOption('meaning-first');
+  await page.getByRole('button',{name:/Start/}).first().click();
+  await expect(page.getByText(/Chinese → English|中文 → 英文/)).toBeVisible();
+  await page.getByRole('button',{name:/Reveal/}).click();
+  await expect(page.getByRole('button',{name:/Good|熟练/})).toBeVisible();
+});
 test('bilingual toggle shows Chinese labels',async({page})=>{
   await page.locator('select').first().selectOption('zh-Hans');
   await expect(page.getByText('词卡组库').first()).toBeVisible();

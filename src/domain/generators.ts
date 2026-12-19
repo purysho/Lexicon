@@ -43,7 +43,12 @@ export function eligible(entries:Entry[],mode:Mode):Entry[]{
   if(mode==='flashcard') return entries.filter(e=>normalizeText(e.term).length>0);
   return entries.filter(e=>hasGloss(e)&&normalizeText(e.term).length>0);
 }
-export function makeFlashcards(entries:Entry[],rng:()=>number){ return shuffle(eligible(entries,'flashcard'),rng).map(entry=>({entry})); }
+/** Direction: 'term-first' shows term→meaning; 'meaning-first' shows meaning→term (Chinese→English for EN/ZH decks). Eligible pool differs: meaning-first needs a gloss. */
+export function makeFlashcards(entries:Entry[],rng:()=>number,direction:'term-first'|'meaning-first'='term-first'){
+  const pool = direction==='meaning-first' ? eligible(entries,'choice') : eligible(entries,'flashcard');
+  return shuffle(pool,rng).map(entry=>({entry,direction}));
+}
+export type FlashItemDirection='term-first'|'meaning-first';
 
 export function makeChoiceItems(entries:Entry[],rng:()=>number,optionCount=4,reverse=false):{items:ChoiceItem[];unavailable?:string}{
   const pool=eligible(entries,'choice');

@@ -135,7 +135,9 @@ function DeckView({deck,state,locale,patch,rate,setEditing,setNotice,onActivity,
       <div className="row">
         <label>{tr('act.options')} <select value={optCount} onChange={e=>setOptCount(+e.target.value)} style={{width:'auto'}}><option>2</option><option>3</option><option>4</option></select></label>
         <label>{tr('act.batch')} <select value={batch} onChange={e=>setBatch(+e.target.value)} style={{width:'auto'}}><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-        <label><input type="checkbox" checked={reverse} onChange={e=>setReverse(e.target.checked)} style={{width:'auto'}}/> {tr('act.reverse')}</label>
+        <label><input type="checkbox" checked={reverse} onChange={e=>setReverse(e.target.checked)} style={{width:'auto'}}/> {tr('act.reverse')} ({tr('act.dirReverse')})</label>
+        <label>{tr('act.direction')} <select aria-label={tr('act.direction')} value={reverse?'meaning-first':'term-first'} onChange={e=>setReverse(e.target.value==='meaning-first')} style={{width:'auto'}}>
+          <option value="term-first">{tr('act.dirForward')}</option><option value="meaning-first">{tr('act.dirReverse')}</option></select></label>
         <label><input type="checkbox" checked={useHint} onChange={e=>setUseHint(e.target.checked)} style={{width:'auto'}}/> {tr('act.hintCue')}</label>
         <label><input type="checkbox" checked={state.settings.caseSensitiveSpelling} onChange={e=>patch(s=>({...s,settings:{...s.settings,caseSensitiveSpelling:e.target.checked}}))} style={{width:'auto'}}/> {tr('act.sensitive')}</label>
       </div></section>
@@ -197,6 +199,7 @@ function ImportPanel({deck,locale,onCommit}:{deck:Deck;locale:Locale;onCommit:(e
 
 function ActivityView({deck,view,locale,state,onDone,onExit,onRateEntry}:{deck:Deck;view:Extract<View,{kind:'activity'}>;locale:Locale;state:State;onDone:(a:Attempt[])=>void;onExit:()=>void;onRateEntry:(id:string,r:Rating)=>void}){
   const tr=(k:Key)=>t(locale,k); const [projector,setProjector]=useState(false); const [revealed,setRevealed]=useState(false);
+  const [projIdx,setProjIdx]=useState(0); const [projReversed,setProjReversed]=useState(false);
   const frozen=useMemo(()=>structuredClone(deck),[deck.id]); // eslint-disable-line
   useEffect(()=>{ const h=(e:KeyboardEvent)=>{ if(projector&&e.key==='Escape') setProjector(false); if(projector&&e.key===' '){e.preventDefault();setRevealed(true);} };
     window.addEventListener('keydown',h); return ()=>window.removeEventListener('keydown',h); },[projector]);
@@ -206,24 +209,38 @@ function ActivityView({deck,view,locale,state,onDone,onExit,onRateEntry}:{deck:D
     <div className="row between"><h2>{deck.name}</h2><div className="row">
       <button onClick={()=>{setProjector(true);setRevealed(false);}}>🖥 Projector</button>
       <button onClick={onExit}>{tr('deck.back')}</button></div></div>
-    {projector?(<div className="projector card" role="region" aria-label="Projector">
-      <div className="big-word" lang="en">{frozen.entries[0]?.term??''}</div>
-      {revealed&&<div className="big-meaning" lang="zh-Hans">{frozen.entries[0]?.meaning??''}</div>}
-      <p>{tr('proj.hint')}</p><div className="row">
-        {!revealed&&<button className="amber" onClick={()=>setRevealed(true)}>{tr('proj.reveal')}</button>}
-        <button onClick={()=>setProjector(false)}>{tr('proj.exit')}</button></div></div>)
-    : view.mode==='flashcard'?<FlashcardWrap deck={frozen} locale={locale} onlyIds={view.onlyIds} onDone={onDone} onRateEntry={(id,r)=>{ const rev=state.reviews.find(x=>x.deckId===deck.id&&x.entryId===id); void rev; rate(id,r); }}/>
+    {projector?(<ProjectorView deck={frozen} reversed={(opts.reverse??false)?true:projReversed} startReversed={!!opts.reverse} onToggleDir={()=>setProjReversed(v=>!v)} revealed={revealed} setRevealed={setRevealed} onExit={()=>setProjector(false)} locale={locale}/>)
+    : view.mode==='flashcard'?<FlashcardWrap deck={frozen} locale={locale} onlyIds={view.onlyIds} direction={(opts.reverse??false)?'meaning-first':'term-first'} onDone={onDone} onRateEntry={(id,r)=>{ const rev=state.reviews.find(x=>x.deckId===deck.id&&x.entryId===id); void rev; rate(id,r); }}/>
     : view.mode==='matching'?<Matching deck={frozen} locale={locale} onDone={onDone} onlyIds={view.onlyIds}/>
     : view.mode==='spelling'?<Spelling deck={frozen} locale={locale} caseSensitive={state.settings.caseSensitiveSpelling} onDone={onDone} onlyIds={view.onlyIds} showHints={state.settings.showHints}/>
     : <Choice deck={frozen} locale={locale} onDone={onDone} onlyIds={view.onlyIds} optionCount={opts.optCount??4} reverse={opts.reverse??false}/>}
   </div>);
   return content;
 }
-function FlashcardWrap({deck,locale,onlyIds,onDone,onRateEntry}:{deck:Deck;locale:Locale;onlyIds:string[]|null;onDone:(a:Attempt[])=>void;onRateEntry?:(id:string,r:Rating)=>void}){
-  // persist ratings through attempts -> handled in Summary effect via App state? direct: use Flashcards onRate stored in wrapper state, applied on done by re-dispatch is complex; store locally and call onRateEntry
+function FlashcardWrap({deck,locale,onlyIds,onDone,onRateEntry,direction='term-first'}:{deck:Deck;locale:Locale;onlyIds:string[]|null;direction?:'term-first'|'meaning-first';onDone:(a:Attempt[])=>void;onRateEntry?:(id:string,r:Rating)=>void}){
   const [pending,setPending]=useState<Array<[string,Rating]>>([]);
   useEffect(()=>()=>{ pending.forEach(([id,r])=>onRateEntry?.(id,r)); },[pending]); // eslint-disable-line
-  return <Flashcards deck={deck} locale={locale} seed={12345} onlyIds={onlyIds} onDone={onDone} onRate={(id,r)=>{ setPending(p=>[...p,[id,r]]); onRateEntry?.(id,r); }}/>;
+  return <Flashcards deck={deck} locale={locale} seed={12345} onlyIds={onlyIds} direction={direction} onDone={onDone} onRate={(id,r)=>{ setPending(p=>[...p,[id,r]]); onRateEntry?.(id,r); }}/>;
+}
+function ProjectorView({deck,reversed,startReversed,onToggleDir,revealed,setRevealed,onExit,locale}:{
+  deck:Deck;reversed:boolean;startReversed?:boolean;onToggleDir:()=>void;revealed:boolean;setRevealed:(v:boolean)=>void;onExit:()=>void;locale:Locale}){
+  const tr=(k:Key)=>t(locale,k); const [idx,setIdx]=useState(0); const [localRev,setLocalRev]=useState<boolean|null>(null);
+  const effectiveReversed = localRev ?? reversed;
+  const entries=deck.entries.filter(e=>e.term&&e.meaning); const cur=entries[idx%Math.max(1,entries.length)];
+  if(!cur) return <div className="projector card"><p>{tr('deck.empty')}</p><button onClick={onExit}>{tr('proj.exit')}</button></div>;
+  const rev=effectiveReversed; const prompt=rev?cur.meaning:cur.term, answer=rev?cur.term:cur.meaning;
+  return (<div className="projector card" role="region" aria-label="Projector">
+    <p className="pill">{idx+1} / {entries.length} · {rev?tr('act.dirReverse'):tr('act.dirForward')}</p>
+    <div className="big-word" lang={rev?'zh-Hans':'en'}>{prompt}</div>
+    {revealed&&<div className="big-meaning" lang={rev?'en':'zh-Hans'}>{answer}</div>}
+    <p>{tr('proj.hint')}</p>
+    <div className="row">
+      <button onClick={()=>{setIdx(Math.max(0,idx-1));setRevealed(false);}}>{tr('proj.prev')}</button>
+      {!revealed&&<button className="amber" onClick={()=>setRevealed(true)}>{tr('proj.reveal')}</button>}
+      <button onClick={()=>{setIdx(idx+1);setRevealed(false);}}>{tr('proj.next')}</button>
+      <button onClick={()=>{setLocalRev(!rev);onToggleDir();setRevealed(false);}} aria-label={tr('act.direction')}>⇄ {rev?tr('act.dirForward'):tr('act.dirReverse')}</button>
+      <button onClick={onExit}>{tr('proj.exit')}</button>
+    </div></div>);
 }
 
 function Summary({attempts,deck,locale,onRestart,onBack}:{attempts:Attempt[];deck?:Deck;locale:Locale;onRestart:(ids:string[])=>void;onBack:()=>void}){

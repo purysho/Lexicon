@@ -10,11 +10,12 @@ import { schedule } from '../domain/review';
 export type SessionResult={attempts:Attempt[];onRate:(entryId:string,r:Rating)=>void};
 type Tr=(k:Key)=>string;
 
-export function Flashcards({deck,locale,seed,onDone,onRate,onlyIds}:{
-  deck:Deck;locale:Locale;seed:number;onDone:(a:Attempt[])=>void;onRate:(id:string,r:Rating)=>void;onlyIds?:string[]|null}){
+export function Flashcards({deck,locale,seed,onDone,onRate,onlyIds,direction='term-first'}:{
+  deck:Deck;locale:Locale;seed:number;onDone:(a:Attempt[])=>void;onRate:(id:string,r:Rating)=>void;onlyIds?:string[]|null;direction?:'term-first'|'meaning-first'}){
   const tr:Tr=k=>t(locale,k);
   const initial=useMemo(()=>{ const pool=onlyIds? deck.entries.filter(e=>onlyIds.includes(e.id)) : deck.entries;
-    return makeFlashcards(pool, seededRng(seed)); },[deck,seed]); // eslint-disable-line
+    return makeFlashcards(pool, seededRng(seed), direction); },[deck,seed,direction]); // eslint-disable-line
+  const reversed = direction==='meaning-first';
   const [items,setItems]=useState(initial); const [i,setI]=useState(0); const [revealed,setRevealed]=useState(false);
   const [attempts,setAttempts]=useState<Attempt[]>([]); const [hiddenExSeen]=useState(false); void hiddenExSeen;
   const [seeExample,setSeeExample]=useState(false);
@@ -24,10 +25,16 @@ export function Flashcards({deck,locale,seed,onDone,onRate,onlyIds}:{
   const rate=(r:Rating)=>{ onRate(cur.entry.id,r); const a:Attempt={entryId:cur.entry.id,mode:'flashcard',outcome:r,firstAttempt:!attempts.some(x=>x.entryId===cur.entry.id)}; const next=[...attempts,a]; setAttempts(next);
     if(i+1>=items.length) onDone(next); else { setI(i+1); setRevealed(false); setSeeExample(false);} };
   const exampleHidden = !revealed && !seeExample;
+  const promptText = reversed ? cur.entry.meaning : cur.entry.term;
+  const answerText = reversed ? cur.entry.term : cur.entry.meaning;
+  const promptLang = reversed ? 'zh-Hans' : 'en';
+  const answerLang = reversed ? 'en' : 'zh-Hans';
   return (<div>
     <p className="pill">{i+1} / {items.length}</p>
+    <p className="pill" aria-label={tr('act.direction')}>{reversed?tr('act.dirReverse'):tr('act.dirForward')} · {tr(revealed?'fl.answer':'fl.prompt')}</p>
     <div className="card flashcard" aria-live="polite">
-      <div className="big-word" lang={deck.targetLanguage==='zh'?'zh-Hans':'en'}>{revealed?cur.entry.meaning:cur.entry.term}</div>
+      <div className="big-word" lang={revealed?answerLang:promptLang}>{revealed?answerText:promptText}</div>
+      {revealed&&<p style={{textAlign:'center',color:'var(--muted)'}} lang={promptLang}>{promptText}</p>}
       {revealed&&cur.entry.partOfSpeech&&<p style={{textAlign:'center'}}><em>{cur.entry.partOfSpeech}</em></p>}
       {revealed&&!exampleHidden&&cur.entry.example&&<p style={{textAlign:'center'}} lang="en">{cur.entry.example}</p>}
       {revealed&&cur.entry.hint&&!containsAnswer(cur.entry.hint,cur.entry)&&<p style={{textAlign:'center'}}>💡 {cur.entry.hint}</p>}

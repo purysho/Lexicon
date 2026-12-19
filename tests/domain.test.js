@@ -49,6 +49,15 @@ describe('backup validation',()=>{
   it('prototype pollution rejected',()=>{ expect(()=>parseBackup('{"schemaVersion":1,"decks":[],"reviews":[],"__proto__":{"x":1}}')).toThrow(); });
   it('malformed rejected',()=>{ expect(()=>parseBackup('not json')).toThrow(); expect(()=>parseBackup('{"schemaVersion":1}')).toThrow(); });
 });
+describe('flashcard direction',()=>{
+  it('term-first keeps all, meaning-first requires gloss', async()=>{
+    const g=await import('../src/domain/generators.ts');
+    const entries=[E('hello','你好'),E('only-term','')];
+    expect(g.makeFlashcards(entries,seededRng(1),'term-first')).toHaveLength(2);
+    const rev=g.makeFlashcards(entries,seededRng(1),'meaning-first');
+    expect(rev).toHaveLength(1); expect(rev[0].entry.meaning).toBe('你好'); expect(rev[0].direction).toBe('meaning-first');
+  });
+});
 describe('artifact contract',()=>{
   it('docs/release.md names match builder + workflow',()=>{ const rel=fs.readFileSync('docs/release.md','utf8'); const wf=fs.readFileSync('.github/workflows/desktop-release.yml','utf8'); const b=fs.readFileSync('electron-builder.yml','utf8');
     for(const f of ['Lexicon-Windows-x64-Setup.exe','Lexicon-macOS-arm64.dmg','Lexicon-macOS-x64.dmg','Lexicon-Linux-x64.AppImage','Lexicon-Linux-x64.deb','SHA256SUMS.txt']){ expect(rel).toContain(f); }
