@@ -50,14 +50,18 @@ export default function App(){
   const deckViewDeck=view.kind==='deck'? state.decks.find(d=>d.id===view.id):undefined;
 
   return (<div>
-    <a className="topbar logo" href="#" onClick={e=>{e.preventDefault();setView({kind:'library'});}}>
-      <Logo/><span><h1 style={{display:'inline'}}>Lexicon</h1> <span className="tag">{tr('app.tagline')}</span></span>
+    <header className="topbar">
+      <a className="logo" href="#" onClick={e=>{e.preventDefault();setView({kind:'library'});}}>
+        <Logo/><span><h1 style={{display:'inline'}}>Lexicon</h1> <span className="tag">{tr('app.tagline')}</span></span>
+      </a>
       <span className="spacer"/>
-      <button onClick={e=>{e.stopPropagation();setView({kind:'library'});}}>{tr('nav.decks')}</button>
-      <button onClick={e=>{e.stopPropagation();setView({kind:'settings'});}}>{tr('nav.settings')}</button>
-      <select aria-label={tr('set.locale')} value={locale} onClick={e=>e.stopPropagation()} onChange={e=>patch(s=>({...s,settings:{...s.settings,locale:e.target.value as Locale}}))} style={{width:'auto'}}>
+      <nav className="topnav" aria-label={tr('nav.decks')}>
+        <button onClick={()=>setView({kind:'library'})}>{tr('nav.decks')}</button>
+        <button onClick={()=>setView({kind:'settings'})}>{tr('nav.settings')}</button>
+      </nav>
+      <select aria-label={tr('set.locale')} value={locale} onChange={e=>patch(s=>({...s,settings:{...s.settings,locale:e.target.value as Locale}}))} style={{width:'auto'}}>
         <option value="en-GB">English</option><option value="zh-Hans">简体中文</option></select>
-    </a>
+    </header>
     {saveError&&<div className="note" role="alert" style={{margin:'1rem'}}>{tr('common.saveFailed')}</div>}
     {notice&&<div className="note" style={{margin:'1rem'}} aria-live="polite">{notice} <button onClick={()=>setNotice('')}>OK</button></div>}
     <div className="layout">

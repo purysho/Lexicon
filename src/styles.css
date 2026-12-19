@@ -25,10 +25,18 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 label{font-weight:600;color:var(--ink)}
 a{color:#145E58;font-weight:600;text-underline-offset:3px}
 [data-theme="dark"] a{color:#7FD8CE}
-.topbar{display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;background:#10253A;color:#fff;position:sticky;top:0;z-index:10}
-.topbar h1{font-size:1.5rem;margin:0;letter-spacing:.02em}.topbar .tag{color:#F2C66D;font-size:.95rem;font-weight:600}
-.topbar .spacer{flex:1}.topbar button{background:transparent;color:#fff;border-color:#8AA3B8;font-weight:600}
-.logo{display:flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none}
+/* Header is pinned dark navy in BOTH themes — never inherits --card/--paper vars */
+.topbar{display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;background:#10253A!important;color:#fff!important;position:sticky;top:0;z-index:10;border-bottom:3px solid #E8B85D}
+.topbar h1{font-size:1.5rem;margin:0;letter-spacing:.02em;color:#fff!important}.topbar .tag{color:#FFD98A!important;font-size:1rem;font-weight:700}
+.topbar .spacer{flex:1}
+.topnav{display:flex;gap:.6rem;align-items:center}
+.topbar .topnav button,.topbar .topnav button:focus-visible{background:#1B3A56!important;color:#fff!important;border:2px solid #AFC6DA!important;font-weight:800;font-size:1.05rem;padding:.65rem 1.3rem;min-height:2.9rem}
+.topbar .topnav button:hover{background:#26506F!important;border-color:#fff!important}
+.topbar select{background:#1B3A56!important;color:#fff!important;border:2px solid #AFC6DA!important;font-weight:700}
+.logo{display:flex;align-items:center;gap:.6rem;color:#fff!important;text-decoration:none}
+[data-theme="dark"] .topbar{background:#10253A!important;color:#fff!important}
+[data-theme="dark"] .topbar h1{color:#fff!important}
+[data-theme="dark"] .topbar .topnav button{background:#1B3A56!important;color:#fff!important}
 .layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 58px)}
 .sidebar{border-right:2px solid var(--line);padding:1.1rem;background:var(--card)}
 .main{padding:1.4rem;max-width:1040px;width:100%;margin:0 auto}
