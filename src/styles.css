@@ -1,0 +1,42 @@
+:root{--ink:#172C40;--paper:#F8F5ED;--teal:#237C78;--amber:#E8B85D;--plum:#705B88;--card:#fff;--line:#ddd3c0;--muted:#5b6b7a;--good:#1e7a46;--bad:#b3362b;--radius:14px}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:var(--paper);color:var(--ink)}
+[data-theme="dark"]{--paper:#101c28;--ink:#f2ecdf;--card:#182838;--line:#335;--muted:#a9bccb}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:.5rem .9rem}
+button:hover{border-color:var(--teal)} button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button.primary{background:var(--teal);color:#fff;border-color:var(--teal)} button.amber{background:var(--amber);color:var(--ink);font-weight:700;border-color:#b98f3a}
+button.danger{color:var(--bad)} button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+a{color:var(--teal)}
+.topbar{display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem;background:var(--ink);color:#fff;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:1.35rem;margin:0;letter-spacing:.02em}.topbar .tag{color:var(--amber);font-size:.82rem}
+.topbar .spacer{flex:1}.topbar button{background:transparent;color:#fff;border-color:#ffffff55}
+.logo{display:flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none}
+.layout{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 54px)}
+.sidebar{border-right:1px solid var(--line);padding:1rem;background:var(--card)}
+.main{padding:1.2rem;max-width:980px;width:100%;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;margin-bottom:1rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.row.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.big-word{font-size:clamp(2.2rem,6vw,4rem);font-weight:800;text-align:center;padding:2rem 1rem;word-break:break-word}
+.big-meaning{font-size:clamp(1.6rem,4vw,2.6rem);text-align:center}
+.flashcard{min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.pill{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:#eee2c8;color:#5b4a1f;font-size:.8rem}
+[data-theme="dark"] .pill{background:#2c3e52;color:#f2e3b8}
+.opt{display:block;width:100%;text-align:left;margin:.4rem 0;padding:.8rem 1rem;font-size:1.05rem}
+.opt.correct{background:#dcefe4;border-color:var(--good)} .opt.wrong{background:#f7e0dc;border-color:var(--bad)}
+.matchgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.matchcol{display:flex;flex-direction:column;gap:.5rem}
+.matchbtn.matched{opacity:.35;border-color:var(--good);background:#dcefe4}
+.matchbtn.sel{border-color:var(--plum);background:#ece5f3;color:var(--ink)}
+.feedback{min-height:1.6em;font-weight:700}.ok{color:var(--good)}.no{color:var(--bad)}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:.5rem;text-align:left;vertical-align:top}
+.dl-win{background:#0067c0!important;color:#fff!important}.dl-mac{background:#2f2f2f!important;color:#fff!important}
+.dl-linux{background:#fcc624!important;color:#111!important}.dl-deb{background:#a80030!important;color:#fff!important}
+.dl-sum{background:var(--plum)!important;color:#fff!important}
+.projector{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;text-align:center}
+.projector .big-word{font-size:clamp(3rem,10vw,7rem)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.note{background:#f3ead3;border:1px solid var(--amber);border-radius:10px;padding:.7rem 1rem}
+[data-theme="dark"] .note{background:#2a3520}
+@media (max-width:760px){.layout{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

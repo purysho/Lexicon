@@ -1,0 +1,107 @@
+name: Desktop release
+on:
+  push: {tags: ['v*']}
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: npm ci
+      - run: npm run typecheck && npm test && npm run build
+      - name: Tag must equal package version (tags only)
+        if: github.ref_type == 'tag'
+        run: |
+          PKG=$(node -p "require('./package.json').version")
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ "$PKG" != "$TAG" ]; then echo "Tag $TAG != package $PKG"; exit 1; fi
+  windows:
+    needs: validate
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: npm ci
+      - run: npm run build:desktop
+      - run: npx electron-builder --win nsis --x64 --config.directories.output=release
+      - run: npx electron-builder --win --dir --config.directories.output=dist-desktop-pack
+      - run: .\release\Lexicon-Windows-x64-Setup.exe --help || $env:u=""; echo "smoke via unpacked:"; .\dist-desktop-pack\win-unpacked\Lexicon.exe --smoke
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with: {name: windows, path: release/Lexicon-Windows-x64-Setup.exe}
+  macos-arm64:
+    needs: validate
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: npm ci
+      - run: npm run build:desktop
+      - run: npx electron-builder --mac dmg --arm64 --config.directories.output=release
+      - run: ls -lh release/ && file release/*.dmg
+      - uses: actions/upload-artifact@v4
+        with: {name: macos-arm64, path: release/Lexicon-macOS-arm64.dmg}
+  macos-x64:
+    needs: validate
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: npm ci
+      - run: npm run build:desktop
+      - run: npx electron-builder --mac dmg --x64 --config.directories.output=release
+      - run: ls -lh release/ && file release/*.dmg
+      - uses: actions/upload-artifact@v4
+        with: {name: macos-x64, path: release/Lexicon-macOS-x64.dmg}
+  linux:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm}
+      - run: npm ci
+      - run: npm run build:desktop
+      - run: npx electron-builder --linux AppImage deb --x64 --config.directories.output=release
+      - run: ls -lh release/
+      - run: npx electron-builder --linux --dir --config.directories.output=dist-desktop-pack
+      - run: xvfb-run -a ./dist-desktop-pack/linux-unpacked/Lexicon --smoke || ./dist-desktop-pack/linux-unpacked/Lexicon --smoke
+      - uses: actions/upload-artifact@v4
+        with: {name: linux, path: |
+          release/Lexicon-Linux-x64.AppImage
+          release/Lexicon-Linux-x64.deb}
+  publish:
+    needs: [windows, macos-arm64, macos-x64, linux]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: artifacts}
+      - name: Collect, verify, refuse overwrite
+        run: |
+          mkdir -p release-assets
+          find artifacts -type f \( -name 'Lexicon-*' \) -exec cp {} release-assets/ \;
+          ls -lh release-assets/
+          for f in Lexicon-Windows-x64-Setup.exe Lexicon-macOS-arm64.dmg Lexicon-macOS-x64.dmg Lexicon-Linux-x64.AppImage Lexicon-Linux-x64.deb; do
+            test -s "release-assets/$f" || { echo "Missing $f"; exit 1; }
+          done
+          COUNT=$(ls release-assets | wc -l); [ "$COUNT" = "5" ] || { echo "Unexpected count $COUNT"; exit 1; }
+          cd release-assets && sha256sum Lexicon-* > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Refuse existing release
+        env: {GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}'}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
+      - name: Create draft then publish
+        env: {GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}'}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "Lexicon ${GITHUB_REF_NAME}" --notes "Lexicon ${GITHUB_REF_NAME} — Learn it. Recall it. Keep it. Unsigned installers: see README first-launch notes. Verify with SHA256SUMS.txt." --draft release-assets/*
+          gh release edit "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --draft=false
+          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}"

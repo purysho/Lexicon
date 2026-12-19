@@ -1,0 +1,38 @@
+{
+  "name": "lexicon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lexicon — Learn it. Recall it. Keep it. Local-first vocabulary teaching and revision studio.",
+  "license": "MIT",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build:desktop": "vite build --mode desktop",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "capture:screenshots": "node scripts/capture-screenshots.mjs",
+    "serve": "node scripts/serve-dist.mjs",
+    "verify:contract": "node scripts/verify-contract.mjs",
+    "package:source": "python3 scripts/package-source.py",
+    "start:desktop": "electron .",
+    "pack:desktop": "npm run build:desktop && electron-builder --dir",
+    "dist:desktop": "npm run build:desktop && electron-builder"
+  },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.0"
+  }
+}

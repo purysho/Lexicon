@@ -1,0 +1,3 @@
+# Accessibility
+
+Target: WCAG 2.2 AA (not a certification). Native buttons/inputs, visible amber focus outline, logical tab order, `aria-live` announcements for answer feedback (not timers), labelled controls in both languages, document/UI `lang` set, deck content language annotated (`lang="en"` / `zh-Hans`). Matching works by click or keyboard (no drag required). Projector mode offers large type and Space/Esc shortcuts. `prefers-reduced-motion` disables animation. Known limits: colour contrast was chosen from the brand palette (ink on amber, teal/white) but has not been machine-audited in this build; run axe in CI/manual review before claiming certification. No timed modes in v1.0.

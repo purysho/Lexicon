@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-desktop/
+release/
+dist-desktop-pack/
+test-results/
+playwright-report/
+coverage/
+*.log
+*.zip
+*.sha256
+.env*
+.DS_Store
+wrangler.jsonc
+freecode.jsonc

@@ -1,0 +1,32 @@
+appId: app.purysho.lexicon
+productName: Lexicon
+copyright: © 2026 Purysho
+directories:
+  output: release
+  buildResources: public/icons
+files:
+  - dist-desktop/**
+  - electron/**
+  - package.json
+nsis:
+  oneClick: false
+  perMachine: false
+  createDesktopShortcut: true
+  artifactName: Lexicon-Windows-x64-Setup.exe
+mac:
+  category: public.app-category.education
+  target: [{target: dmg, arch: [arm64, x64]}]
+  artifactName: ${productName}-macOS-${arch}.dmg
+dmg:
+  artifactName: ${productName}-macOS-${arch}.dmg
+linux:
+  category: Education
+  target: [{target: AppImage, arch: [x64]}, {target: deb, arch: [x64]}]
+  artifactName: ${productName}-Linux-x64.${ext}
+appImage:
+  artifactName: Lexicon-Linux-x64.AppImage
+deb:
+  artifactName: Lexicon-Linux-x64.deb
+win:
+  target: [{target: nsis, arch: [x64]}]
+publish: null
