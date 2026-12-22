@@ -44,3 +44,8 @@ Node 20 LTS. `npm ci && npm run typecheck && npm test && npm run build && npm ru
 [Architecture](docs/architecture.md) · [Release contract](docs/release.md) · [Privacy](docs/privacy.md) · [Accessibility](docs/accessibility.md) · [Shipping Playbook](docs/SHIPPING-PLAYBOOK.md) · [Handoff](HANDOFF.md)
 
 Licence: MIT — © Purysho. Owner: Oliver Mclennan.
+
+<!-- purysho-education-collection -->
+## Purysho education collection
+
+Explore the [classroom tool catalogue](https://purysho.github.io/#tools) and [developer portfolio](https://github.com/purysho). Consult this repository's licence, release notes and limitations before deployment.
